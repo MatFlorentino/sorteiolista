@@ -36,7 +36,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border-color);
       flex-wrap: wrap;
@@ -52,6 +52,108 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    /* Barra de busca por nome da lista */
+    .search-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 12px 14px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap input[type="search"] {
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 34px 7px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input-wrap input[type="search"]:focus {
+      border-color: var(--accent-color);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .clear-search-btn:hover {
+      background: transparent;
+      color: var(--text-main);
+    }
+
+    .search-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background-color: #252525;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text-main);
+      border-color: #555;
+    }
+
+    .chip.active {
+      background-color: rgba(59, 130, 246, 0.18);
+      border-color: var(--accent-color);
+      color: var(--draw-highlight);
+    }
+
+    .empty-state {
+      width: 100%;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      background-color: var(--card-bg);
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
     }
 
     button {
@@ -88,7 +190,6 @@
       background-color: rgba(239, 68, 68, 0.1);
     }
 
-    /* Container flexível para alinhar módulos de larguras variadas sem travar o layout */
     .modules-container {
       display: flex;
       flex-wrap: wrap;
@@ -96,7 +197,6 @@
       align-items: flex-start;
     }
 
-    /* O módulo agora usa a largura definida no objeto (widthPx) */
     .module-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -149,7 +249,7 @@
 
     .table-container {
       width: 100%;
-      overflow-x: auto; /* Permite rolagem apenas no módulo se a tabela exceder o tamanho fixo */
+      overflow-x: auto;
     }
 
     table {
@@ -363,50 +463,153 @@
     </div>
   </header>
 
+  <section class="search-bar" aria-label="Busca por listas">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <input
+          type="search"
+          id="listSearchInput"
+          placeholder="Buscar lista pelo nome (ex.: others, geral, carro)..."
+          oninput="setSearchQuery(this.value)"
+          onkeydown="if (event.key === 'Escape') clearSearch()"
+        >
+        <button type="button" class="clear-search-btn" title="Limpar busca (Esc)" onclick="clearSearch()">&times;</button>
+      </div>
+      <span class="search-meta" id="searchMeta"></span>
+      <button type="button" class="btn-sm" onclick="clearSearch()">Mostrar todas</button>
+    </div>
+    <div class="quick-chips" id="quickChips"></div>
+  </section>
+
   <div class="modules-container" id="modulesContainer"></div>
 
   <script>
     let state = {
-  modules: [
-    {
-      id: 'm1',
-      title: 'Tempo (min)',
-      widthPx: 400,
-      weightCols: [
+      modules: [
         {
-          id: 'w1',
-          name: '1',
-          collapsed: false,
-          lastDraw: {
-            num: 3,
-            item: '10',
-            selectedItemId: 'i2'
-          }
+          id: 'm1',
+          title: 'Tempo (min)',
+          widthPx: 400,
+          weightCols: [
+            {
+              id: 'w1',
+              name: '1',
+              collapsed: false,
+              lastDraw: {
+                num: 3,
+                item: '10',
+                selectedItemId: 'i2'
+              }
+            }
+          ],
+          items: [
+            { id: 'i1', name: '5',  weights: { w1: 1 } },
+            { id: 'i2', name: '10', weights: { w1: 2 } },
+            { id: 'i3', name: '15', weights: { w1: 2 } },
+            { id: 'i4', name: '20', weights: { w1: 3 } },
+            { id: 'i5', name: '25', weights: { w1: 2 } },
+            { id: 'i6', name: '30', weights: { w1: 2 } },
+            { id: 'i7', name: '40', weights: { w1: 1 } }
+          ]
         }
-      ],
-      items: [
-        { id: 'i1', name: '5',  weights: { w1: 1 } },
-        { id: 'i2', name: '10', weights: { w1: 2 } },
-        { id: 'i3', name: '15', weights: { w1: 2 } },
-        { id: 'i4', name: '20', weights: { w1: 3 } },
-        { id: 'i5', name: '25', weights: { w1: 2 } },
-        { id: 'i6', name: '30', weights: { w1: 2 } },
-        { id: 'i7', name: '40', weights: { w1: 1 } }
       ]
-    }
-  ]
-};
+    };
 
+    let searchQuery = '';
+
+    function normalizeText(str) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function setSearchQuery(val) {
+      searchQuery = val;
+      renderModules();
+      renderQuickChips();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      const input = document.getElementById('listSearchInput');
+      if (input) input.value = '';
+      render();
+    }
+
+    function selectChip(title) {
+      const normalizedTitle = normalizeText(title);
+      if (normalizeText(searchQuery) === normalizedTitle) {
+        clearSearch();
+      } else {
+        searchQuery = title;
+        const input = document.getElementById('listSearchInput');
+        if (input) input.value = title;
+        renderModules();
+        renderQuickChips();
+      }
+    }
+
+    function getFilteredModules() {
+      const q = normalizeText(searchQuery);
+      if (!q) return state.modules;
+      const terms = q.split(/\s+/).filter(Boolean);
+      return state.modules.filter(mod => {
+        const titleNorm = normalizeText(mod.title);
+        return terms.every(term => titleNorm.includes(term));
+      });
+    }
 
     function generateId() {
       return '_' + Math.random().toString(36).substr(2, 9);
     }
 
+    function renderQuickChips() {
+      const chipsEl = document.getElementById('quickChips');
+      if (!chipsEl) return;
+
+      const currentNorm = normalizeText(searchQuery);
+      chipsEl.innerHTML = state.modules.map(mod => {
+        const title = mod.title || '(Sem nome)';
+        const isActive = currentNorm && normalizeText(title) === currentNorm;
+        return `<button type="button" class="chip ${isActive ? 'active' : ''}" onclick="selectChip('${escapeJs(title)}')">${escapeHtml(title)}</button>`;
+      }).join('');
+    }
+
     function render() {
+      const input = document.getElementById('listSearchInput');
+      if (input && input.value !== searchQuery) {
+        input.value = searchQuery;
+      }
+      renderQuickChips();
+      renderModules();
+    }
+
+    function renderModules() {
       const container = document.getElementById('modulesContainer');
+      const metaEl = document.getElementById('searchMeta');
       container.innerHTML = '';
 
-      state.modules.forEach(mod => {
+      const filteredModules = getFilteredModules();
+      const totalModules = state.modules.length;
+
+      if (metaEl) {
+        metaEl.textContent = searchQuery.trim()
+          ? `${filteredModules.length} de ${totalModules} listas`
+          : `${totalModules} listas`;
+      }
+
+      if (filteredModules.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Nenhuma lista encontrada com o nome "<strong>${escapeHtml(searchQuery)}</strong>".
+          </div>
+        `;
+        return;
+      }
+
+      filteredModules.forEach(mod => {
         const card = document.createElement('div');
         card.className = 'module-card';
         card.style.width = `${mod.widthPx || 350}px`;
@@ -533,7 +736,7 @@
       const mod = state.modules.find(m => m.id === modId);
       if (mod) {
         mod.widthPx = Math.max(200, Number(val) || 350);
-        render();
+        renderModules();
       }
     }
 
@@ -543,14 +746,17 @@
         const col = mod.weightCols.find(c => c.id === colId);
         if (col) {
           col.collapsed = !col.collapsed;
-          render();
+          renderModules();
         }
       }
     }
 
     function updateModuleTitle(modId, val) {
       const mod = state.modules.find(m => m.id === modId);
-      if (mod) mod.title = val;
+      if (mod) {
+        mod.title = val;
+        renderQuickChips();
+      }
     }
 
     function addModule() {
@@ -579,7 +785,7 @@
         const newItem = { id: generateId(), name: '', weights: {} };
         mod.weightCols.forEach(col => newItem.weights[col.id] = 1);
         mod.items.push(newItem);
-        render();
+        renderModules();
       }
     }
 
@@ -587,7 +793,7 @@
       const mod = state.modules.find(m => m.id === modId);
       if (mod) {
         mod.items = mod.items.filter(i => i.id !== itemId);
-        render();
+        renderModules();
       }
     }
 
@@ -610,11 +816,8 @@
           lastDraw: { num: '-', item: '-', selectedItemId: null }
         });
         mod.items.forEach(i => i.weights[newColId] = 0);
-        
-        // Aumenta automaticamente a largura ao adicionar colunas para não espremer
         mod.widthPx = (mod.widthPx || 350) + 120;
-        
-        render();
+        renderModules();
       }
     }
 
@@ -627,11 +830,8 @@
         }
         mod.weightCols = mod.weightCols.filter(c => c.id !== colId);
         mod.items.forEach(i => delete i.weights[colId]);
-        
-        // Reduz a largura se desejar ao remover coluna
         mod.widthPx = Math.max(250, (mod.widthPx || 350) - 120);
-        
-        render();
+        renderModules();
       }
     }
 
@@ -648,7 +848,7 @@
       if (mod) {
         const item = mod.items.find(i => i.id === itemId);
         if (item) item.weights[colId] = Number(val) || 0;
-        render();
+        renderModules();
       }
     }
 
@@ -686,7 +886,7 @@
           selectedItemId: matched.item.id
         };
       }
-      render();
+      renderModules();
     }
 
     function exportData() {
@@ -709,6 +909,7 @@
           const importedState = JSON.parse(e.target.result);
           if (importedState && importedState.modules) {
             state = importedState;
+            searchQuery = '';
             render();
           } else {
             alert('Formato de arquivo inválido.');
@@ -722,6 +923,10 @@
 
     function escapeHtml(str) {
       return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return (str || '').replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
     render();
